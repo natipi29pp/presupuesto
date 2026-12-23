@@ -27,10 +27,10 @@ r('</style>', """header{padding-top:env(safe-area-inset-top)}body{padding-inline
 @media(max-width:760px){nav{padding-bottom:calc(6px + env(safe-area-inset-bottom))}body{padding-bottom:calc(70px + env(safe-area-inset-bottom))}.toast{bottom:calc(86px + env(safe-area-inset-bottom))}}
 </style>""")
 # funciones que en Claude daba la plataforma
-r('<button id="csv" hidden>', '<p class="s">Todo lo que escribes está solo en este aparato. Guarda una copia de vez en cuando, y siempre antes de cambiar de teléfono.</p><button id="copia">Guardar una copia</button><button id="recu">Recuperar una copia</button><input type="file" id="recuf" hidden><button id="csv" hidden>')
+r('<button id="csv" hidden>', '<p class="s">Todo lo que escribes está solo en este aparato. Guarda una copia de vez en cuando, y siempre antes de cambiar de teléfono.</p><p class="s">Versión VERSIONAPP</p><button id="copia">Guardar una copia</button><button id="recu">Recuperar una copia</button><input type="file" id="recuf" hidden><button id="csv" hidden>')
 s, n = re.subn(r"const AV='[^']*';", "const AV=navigator.standalone===false?'Para instalarla: toca Compartir y luego «Añadir a pantalla de inicio». Hazlo antes de anotar nada, porque la app instalada empieza vacía.':'';", s); assert n == 1
 i = s.index('<script'); s = s[:i] + '''<script>window.claude={use:async n=>n!=='downloads'?null:{save:async({filename,data})=>{const t=filename.endsWith('.csv')?'text/csv':'application/json';const f=new File([data],filename,{type:t});if('standalone'in navigator&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]})}catch(e){if(e.name!=='AbortError')throw e}return}const u=URL.createObjectURL(f),a=document.createElement('a');a.href=u;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(u),1e4)}}};
-if('serviceWorker'in navigator&&location.protocol!=='file:')navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+if('serviceWorker'in navigator&&location.protocol!=='file:'){const s=navigator.serviceWorker,h=!!s.controller;s.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>document.hidden||r.update().catch(()=>{}))).catch(()=>{});s.addEventListener('controllerchange',()=>h&&window.hayNueva?.())}</script>
 ''' + s[i:]
 r('pintar();abrir();\n', open(f'{R}/extra.js').read() + 'pintar();abrir();\n')
 assert 'https://' not in s.replace('http://www.w3.org', ''), re.findall(r'https://[^"\' )]+', s)
@@ -40,6 +40,7 @@ for f in os.listdir(f'{R}/fuentes'): shutil.copy(f'{R}/fuentes/{f}', f'{W}/fuent
 json.dump({'name': 'Presupuesto en calma', 'short_name': 'Presupuesto', 'lang': 'es', 'start_url': 'index.html', 'scope': './', 'display': 'standalone', 'background_color': '#fbf4f1', 'theme_color': '#e9c8c0',
            'icons': [{'src': f'icono-{n}.png', 'sizes': f'{n}x{n}', 'type': 'image/png', 'purpose': u} for n in (192, 512) for u in ('any', 'maskable')]}, open(f'{W}/app.webmanifest', 'w'), ensure_ascii=False)
 F = ['index.html', 'app.webmanifest', 'icono-180.png', 'icono-192.png', 'icono-512.png'] + [f'fuentes/{a}.woff2' for *_, a in fs]
+s = s.replace('VERSIONAPP', hashlib.sha256(s.encode()).hexdigest()[:6]); open(f'{W}/index.html', 'w').write(s)
 h = hashlib.sha256(b''.join(open(f'{W}/{f}', 'rb').read() for f in F)).hexdigest()[:10]
 open(f'{W}/sw.js', 'w').write(open(f'{R}/sw.js').read().replace('VERSION', h).replace('ARCHIVOS', json.dumps(F)))
 

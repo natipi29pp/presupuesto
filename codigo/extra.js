@@ -10,3 +10,5 @@ const pon=d=>{D=d;firma='';if(!local())avisar('No se pudo guardar en este aparat
 navigator.storage?.persist?.().catch(()=>{});
 /* recordatorio: un mes sin guardar copia */
 setTimeout(()=>{let f='';try{f=localStorage.getItem('calma-copia')}catch{return}if(!f)return marcaC();if(real||!$('aviso').hidden||!de('mov').length&&!de('plan').length||dia(hoy())-dia(f)<30*864e5)return;avC=1;avisar('Hace un mes que no guardas una copia de tus cuentas.','Guardar copia',copiar)},1500);
+/* al llegar una versión nueva con la app abierta */
+window.hayNueva=()=>avisar('Hay una versión nueva de la aplicación.','Actualizar',()=>location.reload());
